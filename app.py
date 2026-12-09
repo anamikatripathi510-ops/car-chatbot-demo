@@ -179,3 +179,6 @@ msg.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
 setLang();
 </script>
 </body></html>"""
+@app.get("/demo", response_class=HTMLResponse)
+def demo():
+    return PAGE
