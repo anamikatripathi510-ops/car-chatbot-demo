@@ -73,4 +73,7 @@ Return JSON only: {{"branch_id": "<id or none>", "car": "<exact car name from ca
     if req.lang == "ru":
         reply = gemini("Translate to Russian. Return only the translation:\n" + reply)
 
-    return {"reply": reply, "branch": pick.get("branch_id"), "car_found": car_info is not None}
+    car_found = bool(car_info and car_info["available"])
+    return {"reply": reply, "branch": pick.get("branch_id"), "car_found": car_found}
+
+    
