@@ -77,36 +77,105 @@ Return JSON only: {{"branch_id": "<id or none>", "car": "<exact car name from ca
     return {"reply": reply, "branch": pick.get("branch_id"), "car_found": car_found}
 
     
-PAGE = """<!DOCTYPE html>
-<html><head><meta charset="utf-8">
+PAGE = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Car Chatbot Demo</title></head>
-<body style="font-family:sans-serif;max-width:500px;margin:20px auto;padding:10px">
-<h3>Car Chatbot Demo</h3>
-<select id="lang"><option value="en">English</option><option value="ru">Русский</option></select>
-<div id="log" style="border:1px solid #ccc;height:300px;overflow:auto;margin:10px 0;padding:8px"></div>
-<input id="msg" style="width:70%;padding:8px" placeholder="Type a message">
-<button onclick="send()" style="padding:8px">Send</button>
+<title>Car Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#eef1f6;height:100vh;display:flex;justify-content:center;align-items:center}
+.app{width:100%;max-width:460px;height:100vh;max-height:760px;background:#fff;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+@media(max-width:480px){.app{max-height:none;border-radius:0}}
+.head{background:linear-gradient(135deg,#1f3a93,#3b5bdb);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between}
+.title{font-weight:600;font-size:17px}
+.sub{font-size:12px;opacity:.85;margin-top:2px}
+select{border:0;border-radius:8px;padding:6px 8px;font-size:13px}
+#log{flex:1;overflow-y:auto;padding:16px;background:#f7f8fc;display:flex;flex-direction:column;gap:10px}
+.m{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.45;word-wrap:break-word}
+.bot{background:#fff;border:1px solid #e3e6ef;align-self:flex-start;border-bottom-left-radius:4px}
+.you{background:#3b5bdb;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.m a{color:inherit;text-decoration:underline;word-break:break-all}
+#chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px;background:#f7f8fc}
+.chip{border:1px solid #3b5bdb;color:#3b5bdb;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer}
+.bar{display:flex;gap:8px;padding:12px;border-top:1px solid #e3e6ef;background:#fff}
+input{flex:1;border:1px solid #d5d9e5;border-radius:22px;padding:11px 16px;font-size:15px;outline:none}
+input:focus{border-color:#3b5bdb}
+button.send{background:#3b5bdb;color:#fff;border:0;border-radius:22px;padding:0 20px;font-size:15px;cursor:pointer}
+button.send:disabled{opacity:.6}
+</style></head>
+<body>
+<div class="app">
+  <div class="head">
+    <div><div class="title">Car Assistant</div><div class="sub">Online</div></div>
+    <select id="lang" onchange="setLang()">
+      <option value="en">English</option>
+      <option value="ru">Русский</option>
+    </select>
+  </div>
+  <div id="log"></div>
+  <div id="chips"></div>
+  <div class="bar">
+    <input id="msg" autocomplete="off">
+    <button class="send" id="btn" onclick="send()">Send</button>
+  </div>
+</div>
 <script>
-function add(who, text){
-  const p=document.createElement('p');
-  p.textContent=who+': '+text;
-  document.getElementById('log').appendChild(p);
+const T={
+ en:{hello:'Hello! I can help you find a car or book a test drive.',ph:'Type your message...',send:'Send',err:'Something went wrong. Please try again.',chips:['Do you have a Toyota Camry?','Do you have a BMW X5?','I want a test drive']},
+ ru:{hello:'Здравствуйте! Я помогу подобрать автомобиль или записаться на тест-драйв.',ph:'Введите сообщение...',send:'Отправить',err:'Что-то пошло не так. Попробуйте ещё раз.',chips:['У вас есть Toyota Camry?','У вас есть BMW X5?','Я хочу записаться на тест-драйв']}
+};
+const log=document.getElementById('log');
+const msg=document.getElementById('msg');
+const btn=document.getElementById('btn');
+function lang(){return document.getElementById('lang').value;}
+function add(cls,text){
+  const d=document.createElement('div');
+  d.className='m '+cls;
+  text.split(/(https?:\/\/\S+)/).forEach(function(part){
+    if(/^https?:\/\//.test(part)){
+      const a=document.createElement('a');
+      a.href=part;a.target='_blank';a.textContent=part;d.appendChild(a);
+    }else{d.appendChild(document.createTextNode(part));}
+  });
+  log.appendChild(d);
+  log.scrollTop=log.scrollHeight;
+  return d;
 }
-async function send(){
-  const m=document.getElementById('msg');
-  if(!m.value.trim()) return;
-  add('You', m.value);
-  const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({message:m.value,lang:document.getElementById('lang').value})});
-  const d=await r.json();
-  add('Bot', d.reply);
-  m.value='';
-  const log=document.getElementById('log'); log.scrollTop=log.scrollHeight;
+function setLang(){
+  const t=T[lang()];
+  msg.placeholder=t.ph;
+  btn.textContent=t.send;
+  const c=document.getElementById('chips');
+  c.innerHTML='';
+  t.chips.forEach(function(text){
+    const s=document.createElement('span');
+    s.className='chip';s.textContent=text;
+    s.onclick=function(){send(text);};
+    c.appendChild(s);
+  });
+  add('bot',t.hello);
 }
-</script></body></html>"""
-
-
-@app.get("/demo", response_class=HTMLResponse)
-def demo():
-    return PAGE
+async function send(preset){
+  const text=(typeof preset==='string'?preset:msg.value).trim();
+  if(!text) return;
+  add('you',text);
+  msg.value='';
+  btn.disabled=true;
+  const typing=add('bot','...');
+  try{
+    const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:text,lang:lang()})});
+    const d=await r.json();
+    typing.remove();
+    add('bot',d.reply||T[lang()].err);
+  }catch(e){
+    typing.remove();
+    add('bot',T[lang()].err);
+  }
+  btn.disabled=false;
+  msg.focus();
+}
+msg.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+setLang();
+</script>
+</body></html>"""
