@@ -1,4 +1,4 @@
-r json
+import json
 import os
 import requests
 from fastapi import FastAPI
