@@ -2,7 +2,7 @@ import json
 import os
 import requests
 from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi.responses import HTMLResponse
 
 app = FastAPI(title="Branch Chatbot API")
 
@@ -77,3 +77,36 @@ Return JSON only: {{"branch_id": "<id or none>", "car": "<exact car name from ca
     return {"reply": reply, "branch": pick.get("branch_id"), "car_found": car_found}
 
     
+PAGE = """<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Car Chatbot Demo</title></head>
+<body style="font-family:sans-serif;max-width:500px;margin:20px auto;padding:10px">
+<h3>Car Chatbot Demo</h3>
+<select id="lang"><option value="en">English</option><option value="ru">Русский</option></select>
+<div id="log" style="border:1px solid #ccc;height:300px;overflow:auto;margin:10px 0;padding:8px"></div>
+<input id="msg" style="width:70%;padding:8px" placeholder="Type a message">
+<button onclick="send()" style="padding:8px">Send</button>
+<script>
+function add(who, text){
+  const p=document.createElement('p');
+  p.textContent=who+': '+text;
+  document.getElementById('log').appendChild(p);
+}
+async function send(){
+  const m=document.getElementById('msg');
+  if(!m.value.trim()) return;
+  add('You', m.value);
+  const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message:m.value,lang:document.getElementById('lang').value})});
+  const d=await r.json();
+  add('Bot', d.reply);
+  m.value='';
+  const log=document.getElementById('log'); log.scrollTop=log.scrollHeight;
+}
+</script></body></html>"""
+
+
+@app.get("/demo", response_class=HTMLResponse)
+def demo():
+    return PAGE
