@@ -1,0 +1,6 @@
+[
+  {"name": "Toyota Camry", "available": true, "link": "https://example.com/cars/toyota-camry"},
+  {"name": "Honda Civic", "available": true, "link": "https://example.com/cars/honda-civic"},
+  {"name": "BMW X5", "available": false, "link": "https://example.com/cars/bmw-x5"},
+  {"name": "Hyundai Tucson", "available": true, "link": "https://example.com/cars/hyundai-tucson"}
+]
