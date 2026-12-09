@@ -1,0 +1,10 @@
+[
+  {"id": "greeting", "user_says": "says hello or hi", "reply": "Hello! Welcome to AutoDeal. Which car are you interested in?"},
+  {"id": "price", "user_says": "asks about price", "reply": "Prices depend on the model. Tell me which car you like and I will share the details."},
+  {"id": "availability", "user_says": "asks if a specific car is available", "reply": "Let me check our stock for you."},
+  {"id": "test_drive", "user_says": "wants a test drive", "reply": "Great! Please share your preferred day and time for the test drive."},
+  {"id": "credit", "user_says": "asks about credit or installments", "reply": "Yes, we offer installment plans. A manager will contact you with the details."},
+  {"id": "trade_in", "user_says": "wants to trade in an old car", "reply": "We accept trade-ins. Please send the brand, year and mileage of your car."},
+  {"id": "location", "user_says": "asks where the showroom is", "reply": "Our showroom is open daily 9am to 7pm. Please share your city and we will send the address."},
+  {"id": "human", "user_says": "wants to talk to a person", "reply": "Sure, a manager will contact you shortly."}
+]
