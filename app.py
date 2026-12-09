@@ -3,7 +3,7 @@ import os
 import requests
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
-
+from pydantic import BaseModel
 app = FastAPI(title="Branch Chatbot API")
 
 KEY = os.environ.get("GEMINI_API_KEY", "")
